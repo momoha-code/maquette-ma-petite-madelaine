@@ -124,7 +124,7 @@ body>header,#bar,#tools,#niv,#side,#etat,#ign,#menuBtn,#ficheBtn,#mini,#panel,#h
 #u-corps h3{margin:16px 0 7px;font-size:14px;font-weight:600;color:var(--ud);line-height:1.3}
 #u-corps h3:first-child{margin-top:2px}
 #u-corps p.a{margin:4px 0 8px;font-size:14px;color:var(--ud)}
-.ug{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ug{display:grid;grid-template-columns:1fr 1fr;gap:7px}.ug[role=radiogroup]>button:last-child:nth-child(odd){grid-column:1/-1}
 .ug button{text-align:left}
 .ug button.l{grid-column:1/-1}
 .ug button[aria-pressed=true],.ug button[aria-checked=true]{background:var(--ua);color:var(--ut);border-color:var(--ua);font-weight:650}
@@ -143,6 +143,9 @@ body>header,#bar,#tools,#niv,#side,#etat,#ign,#menuBtn,#ficheBtn,#mini,#panel,#h
 #u-corps details{border-top:1px solid var(--ul);margin-top:12px}#u-corps summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 #u-corps summary::before{content:"›";margin-right:10px;font-size:20px;transition:transform .15s}#u-corps details[open] summary::before{transform:rotate(90deg)}
 .ui-txt{font-size:15px;-webkit-user-select:text;user-select:text}.ui-txt ul{padding-left:18px;margin:6px 0}.ui-txt li{margin:0 0 6px}.ui-txt h2{font-size:16px!important;margin:16px 0 4px!important;padding:0!important}
+.ulg{display:flex;flex-wrap:wrap;gap:5px 12px;margin:9px 0 2px;font-size:13px;line-height:1.3;color:var(--ud)}.ulg[hidden]{display:none}.ulg span{display:inline-flex;align-items:center;gap:6px}.ulg i{flex:none;width:11px;height:11px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+/* ossature seule : ni rappel de projet ni crédit photo, le site n'est pas affiché */
+body.seule #u-tete button,body.seule #u-credit{display:none}
 /* présentation */
 #u-pres{position:fixed;left:50%;transform:translateX(-50%);bottom:var(--ub);z-index:22;width:min(620px,calc(100vw - 24px));padding:12px 14px 12px 16px}
 #u-pres h2{margin:0 48px 4px 0;font-size:19px;font-weight:650;line-height:1.2}
@@ -184,6 +187,7 @@ body.u-pied #lab,body.seule #lab{display:none}
  #u-barre{padding:4px}#u-barre button{min-height:44px;padding:6px 11px}
  #u-panneau,#card.uf{width:300px;top:calc(var(--uh) + 52px);max-height:calc(100dvh - 84px)}
  body.u-ouvert #u-barre,body.u-fiche #u-barre{left:calc((100vw - 312px)/2)}
+ body.u-ouvert #u-barre button,body.u-fiche #u-barre button{font-size:0;gap:0;padding:6px 10px}body.u-ouvert #u-barre .n,body.u-fiche #u-barre .n{font-size:12.5px;margin-left:4px}
  #u-pres{left:auto;right:var(--ur);transform:none;width:310px;bottom:var(--ub);max-height:calc(100dvh - 36px);overflow:auto;padding:10px 12px}#u-pres p{font-size:14px;line-height:1.35}#u-pres h2{font-size:16px}#u-pres .bt{margin-top:8px;gap:5px}#u-pres .bt .s{min-width:88px}
 }
 @media(prefers-reduced-motion:reduce){.u *{transition:none!important}}
@@ -231,7 +235,7 @@ function maj(){zt=-1e9;document.body.classList.toggle('u-fiche',!!card&&!card.hi
  if(bP){let b=bP.querySelector('.n');if(b)b.remove();if(n.length)bP.append(E('span',{class:'n'},String(n.length)));bP.setAttribute('aria-label',X.projets+(n.length?' ('+n.length+')':''))}
  rappel.hidden=!n.length;rappel.textContent=n.length===1?(n[0].court||n[0].nom):n.length+X.affn;
  bR.hidden=!change();
- if(nomP&&nomP!=='cherche'&&nomP!=='infos'){const s=corps.scrollTop,o=[...corps.querySelectorAll('details')].map(d=>d.open);emplir();corps.querySelectorAll('details').forEach((d,i)=>{d.open=!!o[i]});corps.scrollTop=s}
+ if(nomP&&nomP!=='cherche'&&nomP!=='infos'){const s=corps.scrollTop,o=[...corps.querySelectorAll('details')].map(d=>d.open);emplir();corps.querySelectorAll('details').forEach((d,i)=>{d.open=o[i]===undefined?d.open:o[i]});corps.scrollTop=s}
  cadre();if(c.dessiner)c.dessiner()}
 // le sujet se recentre dans la partie de l'écran que l'interface laisse libre
 function cadre(){if(!c.decaler)return;const W=innerWidth,H=innerHeight;let dx=0,dy=0;const r=e=>e&&!e.hidden&&getComputedStyle(e).display!=='none'?e.getBoundingClientRect():null;
@@ -240,7 +244,7 @@ function cadre(){if(!c.decaler)return;const W=innerWidth,H=innerHeight;let dx=0,
 function ferme(){if(!nomP)return;nomP=null;pan.hidden=true;document.body.classList.remove('u-ouvert');document.querySelectorAll('.u [data-p]').forEach(b=>b.setAttribute('aria-expanded',false));maj()}
 function ouvre(n){if(nomP===n){ferme();return}if(apied)c.pied.sortir();if(c.fermerFiche)c.fermerFiche();nomP=n;pan.hidden=false;document.body.classList.add('u-ouvert');document.querySelectorAll('.u [data-p]').forEach(b=>b.setAttribute('aria-expanded',b.dataset.p===n));pan.querySelector('h2').textContent=X[n];pan.setAttribute('aria-label',X[n]);corps.scrollTop=0;emplir();maj();if(n==='cherche'&&!matchMedia('(pointer:coarse)').matches)corps.querySelector('input').focus()}
 const bouton=(t,f,a)=>E('button',{type:'button',...a,on:{click:f}},t);
-const inter=(r,rond)=>E('button',{type:'button',class:'lg',role:rond?'radio':'switch','aria-checked':String(!!r.get()),on:{click:()=>{r.set(rond?true:!r.get());if(r.voir&&r.get())r.voir();maj()}}},E('span',{class:'t'},r.nom,r.statut?E('small',{},r.statut):null),E('span',{class:rond?'r':'k'}));
+const inter=(r,rond)=>E('button',{type:'button',class:'lg',role:rond?'radio':'switch','aria-checked':String(!!r.get()),on:{click:()=>{r.set(rond?true:!r.get());if(r.voir&&r.get())r.voir();maj()}}},r.couleur?E('i',{style:'background:'+r.couleur}):null,E('span',{class:'t'},r.nom,r.statut?E('small',{},r.statut):null),E('span',{class:rond?'r':'k'}));
 const va=f=>()=>{f();if(tel()||couche())ferme();else maj()};
 function emplir(){corps.replaceChildren();const A=(...k)=>corps.append(...k),T=t=>A(E('h3',{},t));
  if(nomP==='vues'){const g=E('div',{class:'ug'});g.append(bouton(X.ens,va(()=>c.vues.ensemble()),{class:'l'}));if(c.vues.quartier)g.append(bouton(X.quart,va(c.vues.quartier)));if(c.vues.plan)g.append(bouton(X.plan,va(c.vues.plan)));if(c.pied)g.append(bouton(X.pied,()=>marche(),{class:'l'}));A(g);
@@ -249,19 +253,21 @@ function emplir(){corps.replaceChildren();const A=(...k)=>corps.append(...k),T=t
   for(const b of c.vues.plus||[]){T(b.titre);const l=E('div',{class:'ug'});for(const v of b.choix)l.append(bouton(v.nom,()=>{v.aller();if(v.ferme)ferme();else maj()},v.get?{'aria-pressed':String(!!v.get())}:{}));A(l)}}
  if(nomP==='projets'){for(const p of c.projets.filter(p=>!p.groupe))A(inter(p));for(const g of new Set(c.projets.map(p=>p.groupe).filter(Boolean))){T(g);A(E('p',{class:'a'},X.un));const L=c.projets.filter(p=>p.groupe===g);A(inter({nom:c.actuel||X.actuel,get:()=>!L.some(p=>p.get()),set:()=>L.forEach(p=>p.get()&&p.set(false))},true),...L.map(p=>inter(p,true)))}
   if(allumes().length)A(E('div',{style:'margin-top:12px'},bouton(X.tout,()=>{for(const p of c.projets)if(p.get())p.set(false);maj()})))}
- if(nomP==='constr'){if(c.modes){T(X.affich);const g=E('div',{class:'ug',role:'radiogroup','aria-label':X.affich});for(const m of c.modes.liste)g.append(bouton(m.nom,()=>{c.modes.set(m.id);maj()},{role:'radio','aria-checked':String(c.modes.get()===m.id)}));A(g)}
+ if(nomP==='constr'){if(c.modes){T(X.affich);const g=E('div',{class:'ug',role:'radiogroup','aria-label':X.affich});for(const m of c.modes.liste)g.append(bouton(m.nom,()=>{c.modes.set(m.id);maj()},{role:'radio','aria-checked':String(c.modes.get()===m.id)}));A(g);const l=leg();if(l.length)A(E('div',{class:'ulg'},l))}
   for(const r of c.reglages||[])if(!r.replie)(r.max!==undefined?curseur:q=>A(inter(q)))(r);
   if(c.elements&&c.elements.length){T(X.elem);for(const e of c.elements)A(inter(e))}
   const pl=(c.reglages||[]).filter(r=>r.replie);for(const t of new Set(pl.map(r=>r.replie))){const d=E('details',{},E('summary',{},t));for(const r of pl.filter(r=>r.replie===t))d.append(inter(r));A(d)}
   for(const b of c.actions||[]){T(b.titre);const l=E('div',{class:'ug'});for(const v of b.choix)l.append(bouton(v.nom,v.aller));A(l)}}
  if(nomP==='cherche'){const i=E('input',{type:'search',placeholder:c.recherche.indice,'aria-label':c.recherche.indice,autocomplete:'off'}),l=E('div',{});const f=()=>{const q=plat(i.value),L=c.recherche.liste().filter(o=>plat(o.nom+' '+(o.mots||'')+' '+(o.detail||'')).includes(q));l.replaceChildren(...(L.length?L.map(o=>E('button',{type:'button',class:'lg',on:{click:()=>{ferme();o.aller();maj()}}},o.couleur?E('i',{style:'background:'+o.couleur}):null,E('span',{class:'t'},o.nom,o.detail?E('small',{},o.detail):null))):[E('p',{class:'a'},X.rien)]))};i.addEventListener('input',f);A(i,l);f()}
  if(nomP==='infos'){T(X.gestes);const g=E('div',{class:'ui-txt'},E('ul',{},X.g.slice(0,c.sansFiche?3:4).map(t=>E('li',{},t))));A(g);const d=E('div',{class:'ui-txt'}),v=c.infos();if(typeof v==='string')d.innerHTML=v;else d.append(v);A(d)}}
+// légende de l'affichage en cours : cfg.legende = [{modes:[...], liste:[[nom, couleur], ...]}]
+const leg=()=>{const l=c.legende&&c.modes&&c.legende.find(l=>l.modes.includes(c.modes.get()));return l?l.liste.map(([n,k])=>E('span',{},E('i',{style:'background:'+k}),n)):[]};
 function curseur(r){const o=E('b',{},r.texte(r.get())),i=E('input',{type:'range',min:r.min,max:r.max,step:r.pas,'aria-label':r.nom,'aria-valuetext':r.texte(r.get())});i.value=r.get();i.addEventListener('input',()=>{const v=+i.value;o.textContent=r.texte(v);i.setAttribute('aria-valuetext',o.textContent);cancelAnimationFrame(lent);lent=requestAnimationFrame(()=>r.set(v))});i.addEventListener('change',()=>{cancelAnimationFrame(lent);r.set(+i.value);const f=document.activeElement===i,k=[...corps.querySelectorAll('input[type=range]')].indexOf(i);maj();const j=corps.querySelectorAll('input[type=range]')[k];if(f&&j)j.focus({preventScroll:true})});corps.append(E('h3',{},r.nom),E('div',{class:'uc'},E('span',{},r.gauche||''),o),i)}
 // visite à pied : toujours dans le bâtiment complet, l'affichage choisi revient à la sortie
 function marche(){ferme();if(c.fermerFiche)c.fermerFiche();modePied=c.modes&&c.modes.pied&&!c.modes.pied.includes(c.modes.get())?c.modes.get():null;if(modePied!==null)c.modes.set(c.modes.liste[0].id);c.pied.entrer()}
 function surPied(v){if(apied===v)return;apied=v;document.body.classList.toggle('u-pied',v);quit.hidden=!v;aide.hidden=!v;if(!v&&modePied!==null){const m=modePied;modePied=null;c.modes.set(m)}maj()}
 // présentation : chaque étape repart de l'état d'ouverture, on peut donc avancer et reculer librement
-function etape(i){const L=c.presentation;pas=Math.max(0,Math.min(L.length-1,i));const s=L[pas];pose(init);s.faire();pres.querySelector('h2').textContent=s.titre;pres.querySelector('p').textContent=typeof s.texte==='function'?s.texte():s.texte;pres.querySelector('.av i').style.width=(pas+1)/L.length*100+'%';pres.querySelector('.bt span').textContent=(pas+1)+' / '+L.length;pres.querySelector('.pr').disabled=!pas;pres.querySelector('.s').textContent=pas===L.length-1?X.fin:X.suiv;maj()}
+function etape(i){const L=c.presentation;pas=Math.max(0,Math.min(L.length-1,i));const s=L[pas];pose(init);s.faire();pres.querySelector('h2').textContent=s.titre;pres.querySelector('p').textContent=typeof s.texte==='function'?s.texte():s.texte;{let d=pres.querySelector('.ulg');if(!d){d=E('div',{class:'ulg'});pres.querySelector('p').after(d)}const l=leg();d.replaceChildren(...l);d.hidden=!l.length}pres.querySelector('.av i').style.width=(pas+1)/L.length*100+'%';pres.querySelector('.bt span').textContent=(pas+1)+' / '+L.length;pres.querySelector('.pr').disabled=!pas;pres.querySelector('.s').textContent=pas===L.length-1?X.fin:X.suiv;maj()}
 function presenter(){ferme();if(apied)c.pied.sortir();if(c.fermerFiche)c.fermerFiche();if(typeof c.presentation==='function'){c.presentation();return}garde=photo();document.body.classList.add('u-pres');pres.hidden=false;etape(0);pres.querySelector('.s').focus({preventScroll:true})}
 function finPres(){if(pas<0)return;pas=-1;pres.hidden=true;document.body.classList.remove('u-pres');pose(garde);c.vues.ensemble();relire();maj()}
 function reinit(){ferme();if(pas>=0){pas=-1;pres.hidden=true;document.body.classList.remove('u-pres')}if(apied)c.pied.sortir();if(c.fermerFiche)c.fermerFiche();pose(init);c.vues.ensemble();relire();maj()}
@@ -748,6 +754,25 @@ const uTel=()=>C.aspect<.8;
 const uCoupe=(objets,max,ouvre)=>{let h=max,pose=false;const plan=new T.Plane(new T.Vector3(0,-1,0),max),P=[plan];
  const branche=v=>{if(v===pose)return;pose=v;R.localClippingEnabled=v;for(const o of objets){if(v){o.userData.cp=[o.onBeforeRender,o.onAfterRender,o.castShadow];const[a,b]=o.userData.cp;o.castShadow=false;o.onBeforeRender=function(r,s,c,g,m,k){m.clippingPlanes=P;a.call(this,r,s,c,g,m,k)};o.onAfterRender=function(r,s,c,g,m,k){m.clippingPlanes=null;b.call(this,r,s,c,g,m,k)}}else{[o.onBeforeRender,o.onAfterRender,o.castShadow]=o.userData.cp}}};
  return{id:'coupe',nom:'Hauteur de coupe des bâtiments',min:1,max,pas:.1,get:()=>h,set:v=>{h=v;plan.constant=v;const c=v<max-.05;branche(c);if(c&&ouvre)ouvre();R.shadowMap.needsUpdate=true;kick(4)},texte:v=>v>max-.05?'Bâtiments entiers':v.toFixed(1).replace('.',',')+' m',gauche:'Au-dessus du sol'}};
+// couleurs de l'ossature, les mêmes sur toutes les maquettes ; une famille = une seule série d'objets
+const uOss={beton:['Poteaux et poutres en béton',0xb9b4aa],pot:['Poteaux en acier',0x8a939b],por:['Portiques et poutres en acier',0xc65f3c],pan:['Pannes et lisses',0xaeb6bd],con:['Contreventements',0xe0b45a],dal:['Dalles',0x55504a]};
+// barres [départ, arrivée, largeur, hauteur] réunies en un objet par famille
+const uBarres=F=>{const g=new T.Group(),O=new T.Object3D(),bx=new T.BoxGeometry(1,1,1);for(const k in F){if(!F[k].length)continue;const m=new T.InstancedMesh(bx,std({color:uOss[k][1],roughness:.55,metalness:.3}),F[k].length);F[k].forEach(([a,b,l,h],i)=>{O.position.copy(a).add(b).multiplyScalar(.5);if(Math.abs(b.x-a.x)<.01&&Math.abs(b.z-a.z)<.01)O.up.set(1,0,0);else O.up.set(0,1,0);O.lookAt(b);O.scale.set(l,h,a.distanceTo(b));O.updateMatrix();m.setMatrixAt(i,O.matrix)});m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.name=uOss[k][0];m.userData.fam=k;g.add(m)}return g};
+// dalle de chaque bâtiment, pour lire l'ossature sans le terrain
+const uDalles=(L,y)=>{const m=std({color:uOss.dal[1],roughness:.95,side:T.DoubleSide}),pos=[],ix=[];for(const P of L){const V=P.map(p=>new T.Vector2(p[0],p[1])),n=pos.length/3;V.forEach(v=>pos.push(v.x,y||.07,v.y));for(const f of T.ShapeUtils.triangulateShape(V,[])){const[a,b,c]=f.map(i=>V[i]);if((b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)>0)f.reverse();ix.push(...f.map(i=>i+n))}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();{const N=g.attributes.normal;for(let i=0;i<N.count;i++)N.setXYZ(i,0,1,0)}const e=new T.Mesh(g,m);e.receiveShadow=true;e.name=uOss.dal[0];e.userData.fam='dal';return e};
+// portiques de principe d'un petit bâtiment : poteaux en rive (et au milieu au-delà de 13 m), poutres, pannes ; h(x,z) donne le dessous de toiture
+const uPortiques=(F,P,h,pas)=>{let cx=0,cz=0,xx=0,xz=0,zz=0;for(const p of P){cx+=p[0]/P.length;cz+=p[1]/P.length}for(const p of P){const a=p[0]-cx,b=p[1]-cz;xx+=a*a;xz+=a*b;zz+=b*b}
+ const th=Math.atan2(2*xz,xx-zz)/2,ux=Math.cos(th),uz=Math.sin(th),v=(t,s,d)=>{const x=cx+t*ux-s*uz,z=cz+t*uz+s*ux;return new T.Vector3(x,h(x,z)+(d||0),z)},sol=p=>new T.Vector3(p.x,0,p.z);
+ const Q=P.map(p=>[(p[0]-cx)*ux+(p[1]-cz)*uz,-(p[0]-cx)*uz+(p[1]-cz)*ux]),t0=Math.min(...Q.map(q=>q[0]))+.9,t1=Math.max(...Q.map(q=>q[0]))-.9,n=Math.max(1,Math.round((t1-t0)/(pas||6)));let av=null;
+ for(let k=0;k<=n;k++){const t=t0+(t1-t0)*k/n,S=[];Q.forEach((a,i)=>{const b=Q[(i+1)%Q.length];if((a[0]>t)!==(b[0]>t))S.push(a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]))});if(S.length<2)continue;const s0=Math.min(...S)+.45,s1=Math.max(...S)-.45,L=s1-s0;if(L<1.2)continue;
+  const m=Math.max(1,Math.round(L/2.4)),A=[];for(let i=0;i<=m;i++)A.push(v(t,s0+L*i/m));for(const s of L>13?[s0,(s0+s1)/2,s1]:[s0,s1]){const q=v(t,s);F.pot.push([sol(q),q,.3,.4])}for(let i=1;i<=m;i++)F.por.push([A[i-1],A[i],.28,.45]);
+  if(av){const c=Math.max(m,av.length-1);for(let i=0;i<=c;i++){const a=av[Math.round(i*(av.length-1)/c)],b=A[Math.round(i*m/c)];F.pan.push([a.clone().setY(a.y+.26),b.clone().setY(b.y+.26),.14,.2])}if(k===1||k===n){const a=av[0],b=A[0],c2=av[av.length-1],d=A[m];F.con.push([a,d,.06,.06],[c2,b,.06,.06])}}av=A}
+ // sablière sur le contour
+ for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],f=p=>{const x=p[0]+(cx-p[0])*.03,z=p[1]+(cz-p[1])*.03;return new T.Vector3(x,h(x,z),z)},p=f(a),q=f(b);if(p.distanceTo(q)>.4)F.pan.push([p,q,.12,.2])}};
+const uLeg=(...k)=>k.map(q=>[uOss[q][0],'#'+uOss[q][1].toString(16).padStart(6,'0')]);
+// interrupteurs des familles, avec leur couleur en légende
+const uFamilles=(L,titre)=>L.map((e,k)=>({id:'fam'+k,replie:titre||'Familles de l’ossature',nom:e.name,couleur:e.material&&'#'+e.material.color.getHexString(),get:()=>e.visible,set:v=>{e.visible=v;R.shadowMap.needsUpdate=true;kick(4)}}));
 const meshes=(g,f)=>{const L=[];g.traverse(o=>{if((o.isMesh||o.isLineSegments||o.isPoints)&&(!f||f(o)))L.push(o)});return L};
 const uNord=()=>{const a=-uAngle*rad,n=cam.th+Math.atan2(Math.sin(a-cam.th),Math.cos(a-cam.th));goal={a:{t:cam.t.clone(),r:cam.r,th:cam.th,ph:cam.ph},b:{t:cam.t.clone(),r:cam.r,th:n,ph:cam.ph},k:0,d:1.3};kick()};
 {const p0=pied;pied=v=>{p0(v);if(uOK)UIC.api.surPied(!!walk)}}
@@ -760,14 +785,17 @@ const uCommun=()=>({dessiner:()=>kick(4),
  pied:{entrer:()=>pied(true),sortir:()=>pied(false)},fermerFiche:()=>{if(sel)choisir(null)},
  heure:{min:6,max:23.5,pas:.25,get:()=>+$('#h').value,set:v=>{$('#h').value=v;soleil(+v)},texte:v=>`${v|0} h ${String(Math.round(v%1*60)).padStart(2,'0')}`},
  infos:()=>{const p=bs.getAttribute('aria-pressed')==='true';if(!p)bs.onclick();const h=side.querySelector('#src').innerHTML;bs.onclick();return'<h2>Sources</h2>'+h}});
-const uMonte=(cfg,etq,loin)=>{etiq=()=>{const W=innerWidth,H=innerHeight,L=etq().map(q=>{pv.set(...q.p);const d=pv.distanceTo(C.position);pv.project(C);return{...q,d,x:(pv.x+1)/2*W,y:(1-pv.y)/2*H,vu:noms&&!walk&&q.vis&&pv.z<1}}).sort(cfg.tri||uTri);UIC.api.etiquettes(L,cam.r>loin)};
+// filet : il arrive, rarement, que la carte de reflets du ciel sorte corrompue de la carte graphique ; les façades claires deviennent noires. On la relit après l'ouverture et on la recalcule au besoin
+const uAmbiance=()=>{let k=0;const saine=()=>{try{const w=env.width,h=env.height,b=new Uint16Array(w*4);let faux=0,nul=0,n=0;for(const f of[.12,.4,.56,.69,.78,.88,.92]){b.fill(0);R.readRenderTargetPixels(env,0,Math.floor(h*f),w,1,b);for(let i=0;i<w*4;i+=4){n++;const v=Math.max(b[i]&32767,b[i+1]&32767,b[i+2]&32767);if(v>=31744)faux++;else if(!v)nul++}}return n===nul?null:!faux}catch(e){return null}};
+ const voir=()=>{const v=saine();if(v!==true&&(k+=v===null?2:1)<5){typeof envMaj==='function'?envMaj():typeof majEnv==='function'?majEnv():soleil(+$('#h').value);kick(4);setTimeout(voir,250)}};setTimeout(voir,900);setTimeout(voir,4000);return{saine,voir}};
+const uMonte=(cfg,etq,loin)=>{uAmbiance();etiq=()=>{const W=innerWidth,H=innerHeight,L=etq().map(q=>{pv.set(...q.p);const d=pv.distanceTo(C.position);pv.project(C);return{...q,d,x:(pv.x+1)/2*W,y:(1-pv.y)/2*H,vu:noms&&!walk&&q.vis&&pv.z<1}}).sort(cfg.tri||uTri);UIC.api.etiquettes(L,cam.r>loin)};
  const f=UIC.monter(cfg);uOK=true;window.maquette=Object.assign(window.maquette||{},{etat:f.etat,afficher:f.afficher,projetU:f.projet,reinitialiser:f.reinitialiser,ui:f});if(C.aspect<.8)cfg.vues.ensemble();document.fonts&&document.fonts.ready.then(()=>{document.querySelectorAll('#lab b').forEach(b=>{b._w=0});kick()});kick(4)};
 const uVoir=(V,P)=>k=>{pied(false);go(...(C.aspect<.8&&P[k]||V[k]))};
 // ---------- Ma Petite Madelaine
 const uAngle=13;
 // charpente métallique des deux grands bâtiments, d'après les plans d'exécution de PL Maitre (2015) : files, poteaux et portiques
 // implantations 200, 00, 100-1, 100-2 et 1800 ; portiques 401 (file G), 102 (file D) et 1801 (files Z1 à Z3)
-const uCharpente=()=>{const g=grp(),F={pot:[],por:[],pan:[],con:[]},v=(x,y,z)=>new T.Vector3(x,y,z);
+const uCharpente=()=>{const F={pot:[],por:[],pan:[],con:[]},v=(x,y,z)=>new T.Vector3(x,y,z);
  // une barre : famille, départ, arrivée, largeur, hauteur du profil
  const bar=(f,a,b,l,h)=>{if(a.distanceTo(b)>.15)F[f].push([a,b,l,h])};
  const poteau=(x,z,h,l,p)=>bar('pot',v(x,0,z),v(x,h,z),l||.3,p||.5);
@@ -807,9 +835,12 @@ const uCharpente=()=>{const g=grp(),F={pot:[],por:[],pan:[],con:[]},v=(x,y,z)=>n
  {let av=null;const X=z=>176.3-.2238*(z-53.4)-1,I=z=>157.5-.2286*(z-67.5)-.6;for(const z of[56.5,62,67.5,74.2,80.85,86.7,92.5,98.3,104.1,111,117.4]){const x=X(z),zi=Math.max(68.5,z),h=z<58?4.6:5,xi=I(zi),p=v(x,h,z),q=v(xi,10.9,zi);poteau(x,z,h,.24,.45);bar('por',p,q,.2,.45);
   if(z>67&&Math.abs(z-74.2)>1)poteau(xi,zi,10.9,.24,.4);if(av)for(const k of[.02,.33,.64,.97])bar('pan',av[0].clone().lerp(av[1],k).add(v(0,.3,0)),p.clone().lerp(q,k).add(v(0,.3,0)),.12,.18);av=[p,q]}
   const a=v(X(117.4),5,117.4),b=v(144.6,10.6,130.9);for(let k=1;k<=6;k++){const p=a.clone().lerp(b,k/6);poteau(p.x,p.z,p.y,.18,.24);bar('pan',a.clone().lerp(b,(k-1)/6),p,.12,.18)}bar('por',b,v(143.4,10.9,130.9),.2,.3)}
- const NOM={pot:['Poteaux',0x7f868c],por:['Portiques et traverses',0xc65f3c],pan:['Pannes et lisses',0xb9bfc4],con:['Contreventements',0xe0b45a]},O=new T.Object3D(),bx=new T.BoxGeometry(1,1,1),X=v(0,1,0);
- for(const k in F){const m=new T.InstancedMesh(bx,std({color:NOM[k][1],roughness:.55,metalness:.3}),F[k].length);F[k].forEach(([a,b,l,h],i)=>{O.position.copy(a).add(b).multiplyScalar(.5);O.up.copy(Math.abs(b.x-a.x)<.01&&Math.abs(b.z-a.z)<.01?v(1,0,0):X);O.lookAt(b);O.scale.set(l,h,a.distanceTo(b));O.updateMatrix();m.setMatrixAt(i,O.matrix)});m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.name=NOM[k][0];g.add(m)}
- g.visible=false;return g};
+ // galets en service : portiques tous les 6 m environ, comme aux plans des galets 04 à 08, hauteurs de la maquette
+ for(const id of['G1','G2','G3','G4','G5','G6','G7','G8']){const[P,B]=GAL[id];uPortiques(F,P,(x,z)=>Math.max(2.5,5-.3*Math.hypot(x-cl(x,B[0],B[2]),z-cl(z,B[1],B[3])))-.45,6)}
+ // serre de Truffaut : chapelles, chéneaux et poteaux de la maquette
+ {const ch=(x0,x1,z0,z1)=>{const m=(x0+x1)/2,n=Math.round((z1-z0)/4.45);for(let k=0;k<=n;k++){const z=lerp(z0,z1,k/n);if(k%2===0||k===n)for(const x of[x0,x1])poteau(x,z,4.6,.14,.14);bar('por',v(x0,4.6,z),v(m,7,z),.08,.14);bar('por',v(m,7,z),v(x1,4.6,z),.08,.14)}for(const[x,y]of[[x0,4.6],[m,7],[x1,4.6]])bar('pan',v(x,y,z0),v(x,y,z1),.14,.14)};
+  for(let i=0;i<8;i++)ch(8+i*9.55,8+(i+1)*9.55,-122.9,-69.6);for(let i=0;i<2;i++)ch(84.4+i*9.6,84.4+(i+1)*9.6,-132.7,-69.6);for(let i=0;i<4;i++)ch(103.6+i*9.7,103.6+(i+1)*9.7,-132.7,-112.7)}
+ const g=uBarres(F);g.add(uDalles([...solids.filter(P=>P.b?/^G[1-8]$/.test(P.b):P.length>4),[[8,-122.9],[84.4,-122.9],[84.4,-69.6],[8,-69.6]],[[84.4,-132.7],[103.6,-132.7],[103.6,-69.6],[84.4,-69.6]],[[103.6,-132.7],[142.4,-132.7],[142.4,-112.7],[103.6,-112.7]]],.09));g.visible=false;S.add(g);return g};
 // limite du terrain : contour du plan de masse du permis, ruban posé sur le relief
 const uLimite=()=>{const P=D0.parc,p=[],ix=[];P.forEach((a,i)=>{const b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/4),nx=(b[1]-a[1])/L*.8,nz=-(b[0]-a[0])/L*.8;for(let k=0;k<=n;k++){const x=lerp(a[0],b[0],k/n),z=lerp(a[1],b[1],k/n),y=hAt(x,z)+.35,q=p.length/3;p.push(x-nx,y,z-nz,x+nx,y,z+nz);if(k)ix.push(q-2,q-1,q,q-1,q+1,q)}});
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);const e=new T.Mesh(g,new T.MeshBasicMaterial({color:0xffc46b,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));e.renderOrder=2;e.visible=false;S.add(e);return e};
@@ -817,33 +848,33 @@ const uLimite=()=>{const P=D0.parc,p=[],ix=[];P.forEach((a,i)=>{const b=P[(i+1)%
  const cA=calque(3,meshes(S,o=>o.material===lm)),cV=calque(4,meshes(S,o=>o.material===cm||o.material===cm2)),cB=calque(5,meshes(S,o=>o.userData.vois));
  const bat=meshes(shell).concat(meshes(gRest)),mat=[M.roof,M.white,M.grey],cT=calque(1,bat.filter(o=>mat.includes(o.material))),cF=calque(2,bat.filter(o=>!mat.includes(o.material)));
  const CH=uCharpente(),lim=uLimite();
+ const cadrer=(...a)=>{pied(false);go(...a)};
  let aff='complet';const special=()=>aff==='seule'||aff==='cellules',charp=v=>{CH.visible=v;R.shadowMap.needsUpdate=true;kick(4)};
- const affiche=m=>{coupe(m==='cellules');cT.set(true);cF.set(true);if(m==='seule')choisir(null);if(m==='place')cT.set(false);charp(m==='place'||m==='seule');aff=m;isoler(m==='seule'?[CH]:null);kick(4)};
+ const affiche=m=>{coupe(m==='cellules');cT.set(true);cF.set(true);if(m==='seule'){choisir(null);uTel()?cadrer(0,0,0,440,-76,50):cadrer(0,2,14,410,-22,40)}if(m==='place')cT.set(false);charp(m==='place'||m==='seule');aff=m;isoler(m==='seule'?[CH]:null);kick(4)};
  // toiture ou façades retirées : la charpente apparaît à leur place
  const peel=c=>v=>{if(special())affiche('complet');c.set(v);aff=cT.get()||!cF.get()?'complet':'place';charp(!(cT.get()&&cF.get()))};
- const cadrer=(...a)=>{pied(false);go(...a)};
  const P=(id,nom,statut,get,set,vue)=>({id,nom,statut,get,set:v=>{set(v);if(aff==='cellules')coupe(true)},voir:()=>cadrer(...vue)}),et='À l’étude, sans permis';
  const pj=[P('galets','Galets 09 et 10','Permis déposé le 30/10/2026, en instruction',()=>gNew.visible,projet,[-145,2,-4,150,-60,28]),P('p2400','Bâtiment de 2 400 m²',et+'. 11 places en moins, ligne 90 kV au-dessus',()=>gU.visible,unique,[120,2,-3,118,-58,30]),P('parking','Parking amélioré','À l’étude. Axe à sens unique, 19 places en moins',()=>gPk.visible,parking,[40,1,3,125,-18,50]),P('p7500','Bâtiment de 7 500 m²',et+'. Hors du terrain du centre, zone N au PLU',()=>gH.visible,nord,[-90,2,-175,265,-40,33])];
  const seul=(...ids)=>pj.forEach(p=>{const v=ids.includes(p.id);if(p.get()!==v)p.set(v)});
  const cad=(k,t)=>{if(uTel())cadrer(...t);else voir(k)},com=uCommun();
  uMonte({...com,seuls:['seule'],nom:'Ma Petite Madelaine',ville:'Chambray-lès-Tours',credit:'Environnement : © IGN',
-  infos:()=>com.infos().replace('<li>Enseignes : facturation','<li>Charpente métallique des bâtiments nord et sud : plans d’exécution de PL Maitre, 2015 (implantations 200, 00, 100-1, 100-2 et 1800, portiques 401, 102 et 1801). Files, rangs de poteaux et pentes relevés sur ces plans.</li><li>Enseignes : facturation').replace('<h2>Représentation indicative</h2><ul>','<h2>Représentation indicative</h2><ul><li>Charpente : sections des profils, contreventements, pignons biais et avancée de façade dessinés dans leur principe. La charpente des galets et de la serre de Truffaut n’est pas représentée.</li><li>Limite du terrain : contour du plan de masse du permis, à 1 % près de la surface déclarée. Ce n’est pas un bornage.</li>'),
+  infos:()=>com.infos().replace('<li>Enseignes : facturation','<li>Charpente métallique des bâtiments nord et sud : plans d’exécution de PL Maitre, 2015 (implantations 200, 00, 100-1, 100-2 et 1800, portiques 401, 102 et 1801). Files, rangs de poteaux et pentes relevés sur ces plans.</li><li>Enseignes : facturation').replace('<h2>Représentation indicative</h2><ul>','<h2>Représentation indicative</h2><ul><li>Charpente : sections des profils, contreventements, pignons biais et avancée de façade dessinés dans leur principe. Galets : portiques tous les 6 m d’après le principe de leurs plans (galets 01, 02 et 04 à 08), poteaux non relevés un à un. Serre de Truffaut : trame de la maquette.</li><li>Limite du terrain : contour du plan de masse du permis, à 1 % près de la surface déclarée. Ce n’est pas un bornage.</li>'),
   vues:{ensemble:()=>voir('Ensemble'),quartier:()=>voir('Quartier'),plan:()=>voir('Plan'),lieux:['Entrée','Promenade nord','Promenade sud','Restaurants','Truffaut','Parc'].map(k=>({nom:k,aller:()=>voir(k)}))},
-  projets:pj,
-  modes:{liste:[{id:'complet',nom:'Complet'},{id:'cellules',nom:'Sans toiture, cellules en couleur'},{id:'place',nom:'Sans toiture, charpente en place'},{id:'seule',nom:'Charpente seule'}],get:()=>aff,set:affiche,pied:['complet','place']},
+  projets:pj,legende:[{modes:['cellules'],liste:Object.keys(CAT).map(k=>CAT[k])},{modes:['seule','place'],liste:uLeg('pot','por','pan','con')}],
+  modes:{liste:[{id:'complet',nom:'Complet'},{id:'cellules',nom:'Sans toiture, cellules en couleur'},{id:'place',nom:'Sans toiture, ossature en place'},{id:'seule',nom:'Ossature seule'}],get:()=>aff,set:affiche,pied:['complet','place']},
   elements:[{id:'toiture',nom:'Toiture',get:cT.get,set:peel(cT)},{id:'facades',nom:'Façades',get:cF.get,set:peel(cF)},{id:'noms',nom:'Noms',get:()=>noms,set:v=>{noms=v;kick(3)}},{id:'arbres',nom:'Arbres',get:cA.get,set:cA.set},{id:'voitures',nom:'Voitures',get:cV.get,set:cV.set},{id:'voisins',nom:'Bâtiments voisins',get:cB.get,set:cB.set},{id:'limite',nom:'Limite du terrain',get:()=>lim.visible,set:v=>{lim.visible=v;kick(3)}}],
-  reglages:[uCoupe(bat,13,()=>{if(special())affiche('complet');charp(true)}),...CH.children.map((e,k)=>({id:'fam'+k,replie:'Familles de la charpente',nom:e.name,get:()=>e.visible,set:v=>{e.visible=v;R.shadowMap.needsUpdate=true;kick(4)}}))],
+  reglages:[uCoupe(bat,13,()=>{if(special())affiche('complet');charp(true)}),...uFamilles(CH.children)],
   recherche:{indice:'Enseigne, cellule, activité',liste:()=>cells.slice().sort((a,b)=>(a.cat==='proj')-(b.cat==='proj')||a.nom.localeCompare(b.nom,'fr',{numeric:true})).map(c=>({nom:c.nom,detail:c.code+', '+nf(c.surf),couleur:CAT[c.cat][1],mots:CAT[c.cat][0],aller:()=>{if(!existe(c.b))pj.find(p=>p.id===({H1:'p7500',G11:'p2400',G9:'galets',G10:'galets'}[c.b]||'p2400')).set(!(c.b==='G6'||c.b==='G7'));choisir(c,true)}}))},
   presentation:[
    {titre:'Ma Petite Madelaine',texte:'Un centre commercial de plein air à Chambray-lès-Tours, avec 43 920 m² de surface de plancher et 1 399 places de parking.',faire:()=>{seul();voir('Ensemble')}},
    {titre:'L’entrée',texte:'L’accès principal se fait depuis l’avenue du Grand Sud, à l’ouest du site.',faire:()=>{seul();cad('Entrée',[-145,3,-2,92,-86,21])}},
-   {titre:'Les promenades',texte:'Deux promenades longent les vitrines, au nord et au sud du parking planté.',faire:()=>{seul();cad('Promenade nord',[-118,3,-61,46,-88,8])}},
-   {titre:'Les restaurants',texte:'Une place de restaurants avec terrasses, à l’est du centre.',faire:()=>{seul();voir('Restaurants')}},
+   {titre:'Les promenades',texte:'Deux promenades longent les vitrines, de part et d’autre du parking planté. Ici, celle du nord.',faire:()=>{seul();uTel()?cadrer(-118,3,-61,46,-88,8):cadrer(-112,3,-61.5,58,-88,9)}},
+   {titre:'Les restaurants',texte:'Une place de restaurants avec terrasses, à l’est du centre.',faire:()=>{seul();cad('Restaurants',[122,2,-6,118,-58,30])}},
    {titre:'Les cellules',texte:'Sans les toitures, chaque cellule prend la couleur de son activité. Touchez-en une pour lire son enseigne et sa surface.',faire:()=>{seul();affiche('cellules');voir('Ensemble')}},
-   {titre:'La charpente métallique',texte:'Les deux grands bâtiments reposent sur des portiques en acier, espacés de 12 m. Au nord, la plus grande portée entre poteaux est de 21 m.',faire:()=>{seul();affiche('seule');uTel()?cadrer(0,3,5,470,-22,34):cadrer(0,2,5,290,-22,32)}},
-   {titre:'Projet du permis : galets 09 et 10',texte:'Deux galets neufs près de l’entrée. Le permis a été déposé le 30/10/2026, il est en instruction.',faire:()=>{seul('galets');cadrer(-145,2,-4,150,-60,28)}},
+   {titre:'L’ossature',texte:'Toute la structure du centre en une vue. Les deux grands bâtiments reposent sur des portiques en acier espacés de 12 m, les galets sur des portiques plus légers.',faire:()=>{seul();affiche('seule')}},
+   {titre:'Projet du permis : galets 09 et 10',texte:'Deux galets neufs près de l’entrée. Le permis a été déposé le 30/10/2026, il est en instruction.',faire:()=>{seul('galets');uTel()?cadrer(-146,2,-3,178,-90,34):cadrer(-145,2,-4,150,-60,28)}},
    {titre:'À l’étude : la place des restaurants',texte:'Un seul bâtiment de 2 400 m² à la place des trois restaurants. Hypothèse de volume, sans permis.',faire:()=>{seul('p2400');cadrer(120,2,-3,118,-58,30)}},
-   {titre:'À l’étude : le parking',texte:'L’axe central est prolongé jusqu’aux restaurants, à sens unique, avec 19 places en moins.',faire:()=>{seul('parking');cadrer(40,1,3,125,-18,50)}},
+   {titre:'À l’étude : le parking',texte:'L’axe central est prolongé jusqu’aux restaurants, à sens unique, avec 19 places en moins.',faire:()=>{seul('parking');uTel()?cadrer(38,1,3,185,-90,44):cadrer(38,1,3,150,-90,36)}},
    {titre:'À l’étude : le terrain au nord',texte:'Un bâtiment de 7 500 m² derrière La Halle et H&M. Le terrain est hors du centre et classé en zone N au PLU.',faire:()=>{seul('p7500');cadrer(-90,2,-175,265,-40,33)}}]},
   ()=>{const sh=shell.visible;return cells.map(c=>{const big=sh&&(c.b==='N'||c.b==='S');return{o:c,l:c.l,p:[c.c[0],c.y+(sh?c.h+(c.h>6?1.5:1):c.h>6?5.5:4.2),big?(c.b==='N'?-74:66):c.c[1]],vis:!uIsole&&existe(c.b)}})},300);
 }
